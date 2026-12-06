@@ -184,3 +184,25 @@ fn part2_day5_2026_t() {
     let result1 = day5::run(2, input1);
     assert_eq!(result1, 35332647);
 }
+
+#[test]
+fn part1_day6_2026_t() {
+    let input1 = "7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3";
+
+    let result1 = day6::run(1, input1);
+    assert_eq!(result1, 6);
+}
+
+// #[test]
+// fn part2_day6_2026_t() {
+//     let input1 = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+//
+//     let result1 = day6::run(2, input1);
+//     assert_eq!(result1, 35332647);
+// }

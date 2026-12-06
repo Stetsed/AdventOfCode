@@ -6,11 +6,11 @@ use std::{fs::File, io::Read, process::exit};
 pub use crate::aoc_2026::*;
 fn main() {
     let mut input: String = String::new();
-    if let Ok(mut file) = File::open("./inputs/day5") {
+    if let Ok(mut file) = File::open("./inputs/day6") {
         file.read_to_string(&mut input).unwrap();
     } else {
         exit(0);
     }
 
-    println!("{}", day5::run(2, &input));
+    println!("{}", day6::run(2, &input));
 }
