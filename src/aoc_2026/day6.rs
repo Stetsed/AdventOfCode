@@ -202,7 +202,6 @@ pub fn run(part: i64, input: &str) -> i64 {
             }
         }
         // found_coord
-        println!("{:?}", found_coord);
         0
     } else {
         panic!("Invalid part {}", part)
