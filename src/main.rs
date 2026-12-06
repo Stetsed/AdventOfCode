@@ -12,5 +12,5 @@ fn main() {
         exit(0);
     }
 
-    println!("{}", day6::run(2, &input));
+    println!("{}", day6::run(1, &input));
 }

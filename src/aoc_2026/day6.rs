@@ -10,10 +10,6 @@ use std::process::exit;
 use regex::regex;
 
 pub fn run(part: i64, input: &str) -> i64 {
-    // There will only be 4 things that are connected with 4 things, the corners
-    // There will only be edges which are connected via 3 things
-    // Fill in from there somehow?
-
     let mut lights: Vec<Light> = Vec::new();
     for line in input.lines() {
         light_connection_generator(&mut lights, line);
@@ -73,60 +69,9 @@ pub fn run(part: i64, input: &str) -> i64 {
 
         for mut start_corner_number in start_number_list {
             // let mut start_corner_number = lights.iter().find(|x| x.connections == 2).unwrap().number;
-            let mut passed: Vec<i64> = vec![start_corner_number];
             let mut grid: Vec<Vec<i64>> = Vec::new();
-            // First line needs slightly different handling
-            let mut row = vec![start_corner_number];
-            grid.push(row);
 
-            passed.push(start_corner_number);
-
-            while let Some(light) = lights.iter().find(|x| {
-                x.connections == 3
-                    && x.connected_with.contains(&start_corner_number)
-                    && !passed.contains(&x.number)
-            }) {
-                let grid_len = grid.len() - 1;
-                grid[grid_len].push(light.number);
-                passed.push(light.number);
-                start_corner_number = light.number;
-            }
-            if let Some(light) = lights.iter().find(|x| {
-                x.connections == 2
-                    && x.connected_with.contains(&start_corner_number)
-                    && !passed.contains(&x.number)
-            }) {
-                let grid_len = grid.len() - 1;
-                grid[grid_len].push(light.number);
-                passed.push(light.number);
-                start_corner_number = light.number;
-            } else {
-                panic!("How?")
-            }
-            let mut row = vec![];
-            grid.push(row);
-            loop {
-                let grid_len = grid.len();
-                for entry in grid[grid_len - 2].clone() {
-                    if let Some(light) = lights
-                        .iter()
-                        .find(|x| x.connected_with.contains(&entry) && !passed.contains(&x.number))
-                    {
-                        grid[grid_len - 1].push(light.number);
-                        passed.push(light.number);
-                    }
-                }
-                if (lights
-                    .iter()
-                    .filter(|x| !passed.contains(&x.number))
-                    .collect::<Vec<&Light>>()
-                    .is_empty())
-                {
-                    break;
-                }
-                let mut row = vec![];
-                grid.push(row);
-            }
+            build_grid(&lights, start_corner_number, &mut grid);
 
             let mut coord1 = (0, 0);
             let mut coord1_provided = (47, 30);
@@ -201,10 +146,65 @@ pub fn run(part: i64, input: &str) -> i64 {
                 break;
             }
         }
-        // found_coord
+        println!("{:?}", found_coord);
         0
     } else {
         panic!("Invalid part {}", part)
+    }
+}
+
+fn build_grid(lights: &[Light], mut start_corner_number: i64, grid: &mut Vec<Vec<i64>>) {
+    let mut row = vec![start_corner_number];
+    let mut passed: Vec<i64> = vec![];
+    grid.push(row);
+
+    passed.push(start_corner_number);
+
+    while let Some(light) = lights.iter().find(|x| {
+        x.connections == 3
+            && x.connected_with.contains(&start_corner_number)
+            && !passed.contains(&x.number)
+    }) {
+        let grid_len = grid.len() - 1;
+        grid[grid_len].push(light.number);
+        passed.push(light.number);
+        start_corner_number = light.number;
+    }
+    if let Some(light) = lights.iter().find(|x| {
+        x.connections == 2
+            && x.connected_with.contains(&start_corner_number)
+            && !passed.contains(&x.number)
+    }) {
+        let grid_len = grid.len() - 1;
+        grid[grid_len].push(light.number);
+        passed.push(light.number);
+        start_corner_number = light.number;
+    } else {
+        panic!("How?")
+    }
+    let mut row = vec![];
+    grid.push(row);
+    loop {
+        let grid_len = grid.len();
+        for entry in grid[grid_len - 2].clone() {
+            if let Some(light) = lights
+                .iter()
+                .find(|x| x.connected_with.contains(&entry) && !passed.contains(&x.number))
+            {
+                grid[grid_len - 1].push(light.number);
+                passed.push(light.number);
+            }
+        }
+        if (lights
+            .iter()
+            .filter(|x| !passed.contains(&x.number))
+            .collect::<Vec<&Light>>()
+            .is_empty())
+        {
+            break;
+        }
+        let mut row = vec![];
+        grid.push(row);
     }
 }
 
@@ -234,11 +234,9 @@ fn light_connection_generator(lights: &mut Vec<Light>, line: &str) {
     for connection in matches.iter().skip(1) {
         let find_existing_light = lights.iter_mut().find(|x| x.number == *connection);
         if let Some(light) = find_existing_light {
-            if (light.number == *connection) {
-                if (!light.connected_with.contains(&start_num)) {
-                    light.connections += 1;
-                    light.connected_with.push(start_num);
-                }
+            if (!light.connected_with.contains(&start_num)) {
+                light.connections += 1;
+                light.connected_with.push(start_num);
             }
         } else {
             lights.push(Light {
