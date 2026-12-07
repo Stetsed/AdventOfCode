@@ -217,7 +217,7 @@ G is +0,-0 from H
 SHOVEL is between F and C
 F is at 9960,13817
 D is between E and B";
-    let result1 = day6::run(7, input1);
+    let result1 = day7::run(1, input1);
     // Our result is the addition of the two coordinates
     assert_eq!(result1, 23982);
 }

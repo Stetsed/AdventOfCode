@@ -20,9 +20,10 @@ pub fn run(part: i64, input: &str) -> i64 {
     let mut locations: Vec<Location> = Vec::new();
     location_list_generator(&mut locations, input);
     println!("{:#?}", locations);
-
-    let end = resolve_location(&mut locations, "X");
-    println!("{:?}", end);
+    if (part == 1) {
+        let end = resolve_location(&locations, "SHOVEL");
+        return end.x + end.y;
+    }
     0
 }
 
