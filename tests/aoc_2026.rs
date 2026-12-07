@@ -206,3 +206,18 @@ fn part1_day6_2026_t() {
 //     let result1 = day6::run(2, input1);
 //     assert_eq!(result1, 35332647);
 // }
+
+#[test]
+fn part1_day7_2026_t() {
+    let input1 = "A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B";
+    let result1 = day6::run(7, input1);
+    // Our result is the addition of the two coordinates
+    assert_eq!(result1, 23982);
+}
