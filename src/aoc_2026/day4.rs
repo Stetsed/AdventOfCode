@@ -36,6 +36,8 @@ pub fn run(part: i64, input: &str) -> i64 {
             }
         }
         pattern_matcher(&mut instructions, &line, chars);
+    } else {
+        panic!("Invalid part provided for day 4 {}", part);
     }
     instructions as i64
 }

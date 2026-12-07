@@ -149,7 +149,7 @@ pub fn run(part: i64, input: &str) -> i64 {
         println!("{:?}", found_coord);
         0
     } else {
-        panic!("Invalid part {}", part)
+        panic!("Invalid part provided for day 6 {}", part);
     }
 }
 

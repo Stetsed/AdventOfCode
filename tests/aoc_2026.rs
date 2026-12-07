@@ -1,4 +1,4 @@
-use advent_of_code::aoc_2026::*;
+use advent_of_code::{aoc_2026::*, helper::structs::Coordinate};
 
 #[test]
 fn part1_day1_2026_t() {
@@ -219,5 +219,5 @@ F is at 9960,13817
 D is between E and B";
     let result1 = day7::run(1, input1);
     // Our result is the addition of the two coordinates
-    assert_eq!(result1, 23982);
+    assert_eq!(result1, Coordinate { x: 10185, y: 13797 });
 }

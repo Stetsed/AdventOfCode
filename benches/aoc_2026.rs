@@ -159,6 +159,32 @@ fn part2_day6_2026(b: &mut Criterion) {
 
 criterion_group!(day6_2026, part1_day6_2026, part2_day6_2026);
 
+fn part1_day7_2026(b: &mut Criterion) {
+    let mut input: String = String::new();
+    if let Ok(mut file) = File::open("./inputs/day7") {
+        file.read_to_string(&mut input).unwrap();
+    } else {
+        exit(0);
+    }
+    b.bench_function("part1_day7_2026", |a| {
+        a.iter(|| day7::run(black_box(1), &input))
+    });
+}
+
+fn part2_day7_2026(b: &mut Criterion) {
+    let mut input: String = String::new();
+    if let Ok(mut file) = File::open("./inputs/day7") {
+        file.read_to_string(&mut input).unwrap();
+    } else {
+        exit(0);
+    }
+    b.bench_function("part2_day7_2026", |a| {
+        a.iter(|| day7::run(black_box(2), &input))
+    });
+}
+
+criterion_group!(day7_2026, part1_day7_2026, part2_day7_2026);
+
 criterion_main!(
-    day1_2026, day2_2026, day3_2026, day4_2026, day5_2026, day6_2026
+    day1_2026, day2_2026, day3_2026, day4_2026, day5_2026, day6_2026, day7_2026
 );
