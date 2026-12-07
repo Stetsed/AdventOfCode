@@ -5,8 +5,6 @@ struct Light {
     connected_with: Vec<i64>,
 }
 
-use std::process::exit;
-
 use regex::regex;
 
 pub fn run(part: i64, input: &str) -> i64 {
@@ -15,7 +13,7 @@ pub fn run(part: i64, input: &str) -> i64 {
         light_connection_generator(&mut lights, line);
     }
 
-    if (part == 1) {
+    if part == 1 {
         // Algorithm:
         // We pick a corner which we know is a corner because it has 2 connections
         // We grab both of these connections
@@ -35,7 +33,7 @@ pub fn run(part: i64, input: &str) -> i64 {
             let mut next_step_numbers: [&Light; 2] = [&temp_light, &temp_light];
             let mut number_index = 0;
             for num in &current_corner.connected_with {
-                if (!passed.contains(num)) {
+                if !passed.contains(num) {
                     next_step_numbers[number_index] =
                         lights.iter().find(|x| x.number == *num).unwrap();
                     passed.push(next_step_numbers[number_index].number);
@@ -44,41 +42,41 @@ pub fn run(part: i64, input: &str) -> i64 {
             }
 
             for num in &next_step_numbers[0].connected_with {
-                if (!passed.contains(num) && next_step_numbers[1].connected_with.contains(num)) {
+                if !passed.contains(num) && next_step_numbers[1].connected_with.contains(num) {
                     current_corner = lights.iter().find(|x| x.number == *num).unwrap();
                     passed.push(*num);
                 }
             }
-            if (current_corner.connections == 2) {
+            if current_corner.connections == 2 {
                 break;
             }
         }
         passed[passed.len() / 2]
-    } else if (part == 2) {
+    } else if part == 2 {
         // Algorithm
         // To generate the grid we start with a corner, then we
 
         let mut start_number_list: Vec<i64> = Vec::new();
         for light in &lights {
-            if (light.connections == 2) {
+            if light.connections == 2 {
                 start_number_list.push(light.number);
             }
         }
         let mut found_coord = (0, 0);
-        let start_corner_number = start_number_list[0];
+        let _start_corner_number = start_number_list[0];
 
-        for mut start_corner_number in start_number_list {
+        for start_corner_number in start_number_list {
             // let mut start_corner_number = lights.iter().find(|x| x.connections == 2).unwrap().number;
             let mut grid: Vec<Vec<i64>> = Vec::new();
 
             build_grid(&lights, start_corner_number, &mut grid);
 
             let mut coord1 = (0, 0);
-            let mut coord1_provided = (47, 30);
+            let coord1_provided = (47, 30);
             let mut coord2 = (0, 0);
-            let mut coord2_provided = (29, 59);
+            let coord2_provided = (29, 59);
             let mut coord3 = (0, 0);
-            let mut coord3_provided = (56, 35);
+            let coord3_provided = (56, 35);
             for (c, a) in grid.iter().enumerate() {
                 for (n, b) in a.iter().enumerate() {
                     match b {
@@ -88,20 +86,20 @@ pub fn run(part: i64, input: &str) -> i64 {
                         2026 => found_coord = (c, n),
                         _ => {}
                     }
-                    if (coord1 != (0, 0)
+                    if coord1 != (0, 0)
                         && coord2 != (0, 0)
                         && coord3 != (0, 0)
-                        && found_coord != (0, 0))
+                        && found_coord != (0, 0)
                     {
                         break;
                     }
                 }
             }
             let mut finished = false;
-            if ((coord1_provided.0 as i64 - coord2_provided.0 as i64).abs()
-                == (coord1.0 as i64 - coord2.0 as i64).abs())
+            if (coord1_provided.0 as i64 - coord2_provided.0).abs()
+                == (coord1.0 as i64 - coord2.0 as i64).abs()
             {
-                for c in 0..4 {
+                for _c in 0..4 {
                     let mut rotated_90: Vec<Vec<i64>> = vec![vec![0; grid.len()]; grid.len()];
                     for i in 0..grid.len() {
                         for j in 0..grid.len() {
@@ -124,14 +122,14 @@ pub fn run(part: i64, input: &str) -> i64 {
                     let shift_distance_x: i64 = coord1_provided.0 as i64 - coord1.0 as i64;
                     let shift_distance_y: i64 = coord1_provided.1 as i64 - coord1.1 as i64;
 
-                    if ((
+                    if (
                         coord2.0 as i64 + shift_distance_x,
                         coord2.1 as i64 + shift_distance_y,
                     ) == coord2_provided
                         && (
                             coord3.0 as i64 + shift_distance_x,
                             coord3.1 as i64 + shift_distance_y,
-                        ) == coord3_provided)
+                        ) == coord3_provided
                     {
                         found_coord = (
                             found_coord.0 + shift_distance_x as usize,
@@ -142,7 +140,7 @@ pub fn run(part: i64, input: &str) -> i64 {
                     }
                 }
             }
-            if (finished) {
+            if finished {
                 break;
             }
         }
@@ -154,7 +152,7 @@ pub fn run(part: i64, input: &str) -> i64 {
 }
 
 fn build_grid(lights: &[Light], mut start_corner_number: i64, grid: &mut Vec<Vec<i64>>) {
-    let mut row = vec![start_corner_number];
+    let row = vec![start_corner_number];
     let mut passed: Vec<i64> = vec![];
     grid.push(row);
 
@@ -182,7 +180,7 @@ fn build_grid(lights: &[Light], mut start_corner_number: i64, grid: &mut Vec<Vec
     } else {
         panic!("How?")
     }
-    let mut row = vec![];
+    let row = vec![];
     grid.push(row);
     loop {
         let grid_len = grid.len();
@@ -195,15 +193,15 @@ fn build_grid(lights: &[Light], mut start_corner_number: i64, grid: &mut Vec<Vec
                 passed.push(light.number);
             }
         }
-        if (lights
+        if lights
             .iter()
             .filter(|x| !passed.contains(&x.number))
             .collect::<Vec<&Light>>()
-            .is_empty())
+            .is_empty()
         {
             break;
         }
-        let mut row = vec![];
+        let row = vec![];
         grid.push(row);
     }
 }
@@ -219,12 +217,12 @@ fn light_connection_generator(lights: &mut Vec<Light>, line: &str) {
     let start_num = matches[0];
     let mut exists = false;
     for light in &*lights {
-        if (light.number == start_num) {
+        if light.number == start_num {
             exists = true;
         }
     }
 
-    if (!exists) {
+    if !exists {
         lights.push(Light {
             number: start_num,
             connections: 0,
@@ -234,7 +232,7 @@ fn light_connection_generator(lights: &mut Vec<Light>, line: &str) {
     for connection in matches.iter().skip(1) {
         let find_existing_light = lights.iter_mut().find(|x| x.number == *connection);
         if let Some(light) = find_existing_light {
-            if (!light.connected_with.contains(&start_num)) {
+            if !light.connected_with.contains(&start_num) {
                 light.connections += 1;
                 light.connected_with.push(start_num);
             }

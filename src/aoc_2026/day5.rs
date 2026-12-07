@@ -1,13 +1,3 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Operations {
-    Append,
-    Multiply,
-    Divide,
-    Replace,
-    Octal,
-    Shift,
-}
-
 #[derive(Debug, Clone, Copy)]
 struct Operation {
     function: fn(&mut i64, i64, i64),
@@ -85,7 +75,7 @@ fn operation_looping(
         for num in current_value_set {
             let mut calc = *num;
             (op.function)(&mut calc, op.number1, op.number2);
-            if (calc < 10000 && !numbers[calc as usize]) {
+            if calc < 10000 && !numbers[calc as usize] {
                 next_cycle_values.push(calc);
                 numbers[calc as usize] = true;
                 *any_valid = true;
@@ -148,7 +138,7 @@ fn parse_operation(operations: &mut Vec<Operation>, operation: &str) {
     }
 }
 
-fn shift_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
+fn shift_number(current_value: &mut i64, _dummy: i64, _dummy2: i64) {
     // If our value is 0..9 then a shift will make it 0, this skips needing to make a string
     if *current_value < 10 {
         *current_value = 0;
@@ -159,7 +149,7 @@ fn shift_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
     *current_value = modified.parse().unwrap();
 }
 
-fn octal_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
+fn octal_number(current_value: &mut i64, _dummy: i64, _dummy2: i64) {
     // If our value is 0..8 then our octal value is the same
     if *current_value < 9 {
         return;
@@ -179,15 +169,15 @@ fn octal_number(current_value: &mut i64, dummy: i64, dummy2: i64) {
 fn subsitute_number(current_value: &mut i64, from: i64, to: i64) {
     // If our value is 0..9 and it equals our from value, we can switch, if it doesn't we know it
     // will no-op
-    if (*current_value < 10) {
-        if (*current_value == from) {
+    if *current_value < 10 {
+        if *current_value == from {
             *current_value = to;
         }
         return;
     }
     let mut new_value: i64 = 0;
     for (n, mut c) in current_value.to_string().chars().rev().enumerate() {
-        if ((c as i64 - 0x30) == from) {
+        if (c as i64 - 0x30) == from {
             c = (to + 0x30) as u8 as char;
         }
         new_value += (c as i64 - 0x30) * 10i64.pow(n as u32);
@@ -195,16 +185,16 @@ fn subsitute_number(current_value: &mut i64, from: i64, to: i64) {
     *current_value = new_value;
 }
 
-fn divide_number(current_value: &mut i64, dividing_number: i64, dummy: i64) {
-    if (*current_value <= 1) {
+fn divide_number(current_value: &mut i64, dividing_number: i64, _dummy: i64) {
+    if *current_value <= 1 {
         *current_value = 0;
         return;
     }
     *current_value = current_value.div_floor(dividing_number);
 }
 
-fn multiply_number(current_value: &mut i64, multiplication_number: i64, dummy: i64) {
-    if (*current_value == 0) {
+fn multiply_number(current_value: &mut i64, multiplication_number: i64, _dummy: i64) {
+    if *current_value == 0 {
         return;
     } else if *current_value == 1 {
         *current_value = multiplication_number;
@@ -212,6 +202,6 @@ fn multiply_number(current_value: &mut i64, multiplication_number: i64, dummy: i
     *current_value *= multiplication_number;
 }
 
-fn append_number(current_value: &mut i64, number_selected: i64, dummy: i64) {
+fn append_number(current_value: &mut i64, number_selected: i64, _dummy: i64) {
     *current_value = *current_value * 10 + number_selected;
 }
