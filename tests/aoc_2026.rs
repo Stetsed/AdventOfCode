@@ -199,6 +199,7 @@ fn part1_day6_2026_t() {
     assert_eq!(result1, 6);
 }
 
+// There is no example given for part 2 that fits in our input format
 // #[test]
 // fn part2_day6_2026_t() {
 //     let input1 = "[9] [*9] [/2] [1->9] [oct] [bksp]";
@@ -220,4 +221,40 @@ D is between E and B";
     let result1 = day7::run(1, input1);
     // Our result is the addition of the two coordinates
     assert_eq!(result1, Coordinate { x: 10185, y: 13797 });
+}
+
+// There is no example given for part 2 that can be resolved
+// #[test]
+// fn part2_day7_2026_t() {
+//     let input1 = "A is at 10606,13707
+// B is +17,-161 from A
+// C is -91,+60 from D
+// E is at 10379,13888
+// G is +0,-0 from H
+// SHOVEL is between F and C
+// F is at 9960,13817
+// D is between E and B";
+//     let result1 = day7::run(2, input1);
+//     // Our result is the addition of the two coordinates
+//     assert_eq!(result1, Coordinate { x: 10185, y: 13797 });
+// }
+
+#[test]
+fn part1_day8_2026_t() {
+    let input1 = "Seed: abcde
+Password start: 60
+Password length: 8";
+
+    let result1 = day8::run(1, input1);
+    assert_eq!(result1, "dceacbed");
+}
+
+#[test]
+fn part2_day8_2026_t() {
+    let input1 = "Seed: abcde
+Password start: 60
+Password length: 8";
+
+    let result1 = day8::run(2, input1);
+    assert_eq!(result1, "edebcaac");
 }
