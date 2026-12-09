@@ -1,13 +1,35 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum GridOption {
-    Obstructed,
-    Empty, // Damaged
-    Vertical,
-    Horizontal,
-    RightDown,
-    LeftDown,
-    RightUp,
-    LeftUp,
+    Vertical = 2,
+    Horizontal = 3,
+    RightDown = 5,
+    LeftDown = 7,
+    RightUp = 11,
+    LeftUp = 13,
+    Obstructed = 17,
+    Empty = 19, // Damaged
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Direction {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+impl GridOption {
+    fn directions(&self) -> Option<[Direction; 2]> {
+        match *self {
+            GridOption::Vertical => Some([Direction::Up, Direction::Down]),
+            GridOption::Horizontal => Some([Direction::Left, Direction::Right]),
+            GridOption::RightDown => Some([Direction::Right, Direction::Down]),
+            GridOption::LeftDown => Some([Direction::Left, Direction::Down]),
+            GridOption::RightUp => Some([Direction::Right, Direction::Up]),
+            GridOption::LeftUp => Some([Direction::Left, Direction::Up]),
+            _ => None,
+        }
+    }
 }
 
 pub fn run(part: i64, input: &str) -> i64 {
@@ -31,10 +53,27 @@ pub fn run(part: i64, input: &str) -> i64 {
         }
         grid.push(grid_line);
     }
-    return stupid_brute_force(grid);
+    if (part == 1) {
+        fill_free_places(&mut grid);
+        calculate_print_time(grid)
+    } else if (part == 2) {
+        fill_free_places(&mut grid);
+        print_grid_mapped(&grid);
+        0
+    } else {
+        panic!("Invalid part provided for day 9 {}", part);
+    }
 }
 
-fn stupid_brute_force(mut grid: Vec<Vec<GridOption>>) -> i64 {
+fn brain_area(grid: &mut [Vec<GridOption>]) {
+    // We want to make sure we do not connect back to a place next to where we started
+    // So we start walking, going right first, we make sure whatever we are walking is not illegal,
+    // if something is above or below that goes down or up then we know one of those has to connect,
+    // if we ever find that we have traced back to our origin, we roll back to the last place we
+    // moved.
+}
+
+fn fill_free_places(grid: &mut [Vec<GridOption>]) {
     let mut changed_something_in_cycle = true;
     let grid_length = grid.len() - 1;
     if (grid[0][0] == GridOption::Empty) {
@@ -61,12 +100,11 @@ fn stupid_brute_force(mut grid: Vec<Vec<GridOption>>) -> i64 {
                     if (y > 0) {
                         if let Some(up) = grid.get(y - 1) {
                             if let Some(up) = up.get(x) {
-                                if (*up == GridOption::RightDown
-                                    || *up == GridOption::LeftDown
-                                    || *up == GridOption::Vertical)
-                                {
-                                    connections[0] = true;
-                                    connections_count += 1;
+                                if let Some(directions) = up.directions() {
+                                    if directions.contains(&Direction::Down) {
+                                        connections[0] = true;
+                                        connections_count += 1;
+                                    }
                                 }
                                 if (*up != GridOption::Obstructed
                                     && *up != GridOption::LeftUp
@@ -82,12 +120,11 @@ fn stupid_brute_force(mut grid: Vec<Vec<GridOption>>) -> i64 {
                     if (x > 0) {
                         if let Some(left) = grid.get(y) {
                             if let Some(left) = left.get(x - 1) {
-                                if (*left == GridOption::RightDown
-                                    || *left == GridOption::RightUp
-                                    || *left == GridOption::Horizontal)
-                                {
-                                    connections[1] = true;
-                                    connections_count += 1;
+                                if let Some(directions) = left.directions() {
+                                    if directions.contains(&Direction::Right) {
+                                        connections[1] = true;
+                                        connections_count += 1;
+                                    }
                                 }
                                 if (*left != GridOption::Obstructed
                                     && *left != GridOption::LeftDown
@@ -102,12 +139,11 @@ fn stupid_brute_force(mut grid: Vec<Vec<GridOption>>) -> i64 {
                     }
                     if let Some(right) = grid.get(y) {
                         if let Some(right) = right.get(x + 1) {
-                            if (*right == GridOption::LeftDown
-                                || *right == GridOption::LeftUp
-                                || *right == GridOption::Horizontal)
-                            {
-                                connections[2] = true;
-                                connections_count += 1;
+                            if let Some(directions) = right.directions() {
+                                if directions.contains(&Direction::Left) {
+                                    connections[2] = true;
+                                    connections_count += 1;
+                                }
                             }
                             if (*right != GridOption::Obstructed
                                 && *right != GridOption::RightUp
@@ -121,12 +157,11 @@ fn stupid_brute_force(mut grid: Vec<Vec<GridOption>>) -> i64 {
                     }
                     if let Some(down) = grid.get(y + 1) {
                         if let Some(down) = down.get(x) {
-                            if (*down == GridOption::LeftUp
-                                || *down == GridOption::RightUp
-                                || *down == GridOption::Vertical)
-                            {
-                                connections[3] = true;
-                                connections_count += 1;
+                            if let Some(directions) = down.directions() {
+                                if directions.contains(&Direction::Up) {
+                                    connections[3] = true;
+                                    connections_count += 1;
+                                }
                             }
                             if (*down != GridOption::Obstructed
                                 && *down != GridOption::LeftDown
@@ -142,99 +177,95 @@ fn stupid_brute_force(mut grid: Vec<Vec<GridOption>>) -> i64 {
                     if (connections_count == 2) {
                         if (connections[0] && connections[1]) {
                             grid[y][x] = GridOption::LeftUp;
-                            println!("hit2 {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connections[0] && connections[2]) {
                             grid[y][x] = GridOption::RightUp;
-                            println!("hit3 {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connections[0] && connections[3]) {
                             grid[y][x] = GridOption::Vertical;
-                            println!("hit4 {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connections[1] && connections[2]) {
                             grid[y][x] = GridOption::Horizontal;
-                            println!("hit5 {} {}", y, x);
                             changed_something_in_cycle = true;
                         } else if (connections[1] && connections[3]) {
                             grid[y][x] = GridOption::LeftDown;
-                            println!("hit6 {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connections[2] && connections[3]) {
                             grid[y][x] = GridOption::RightDown;
-                            println!("hit1 {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         }
                     } else if (connections_exist_count == 2) {
                         if (connection_exists[0] && connection_exists[1]) {
                             grid[y][x] = GridOption::LeftUp;
-                            println!("hit2a {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connection_exists[0] && connection_exists[2]) {
                             grid[y][x] = GridOption::RightUp;
-                            println!("hit3a {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connection_exists[0] && connection_exists[3]) {
                             grid[y][x] = GridOption::Vertical;
-                            println!("hit4a {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connection_exists[1] && connection_exists[2]) {
                             grid[y][x] = GridOption::Horizontal;
-                            println!("hit5a {} {}", y, x);
                             changed_something_in_cycle = true;
                         } else if (connection_exists[1] && connection_exists[3]) {
                             grid[y][x] = GridOption::LeftDown;
-                            println!("hit6a {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         } else if (connection_exists[2] && connection_exists[3]) {
                             grid[y][x] = GridOption::RightDown;
-                            println!("hit1a {} {} {:?}", y, x, grid[y][x]);
                             changed_something_in_cycle = true;
                         }
-                    }
-                    if (y == 0 && x == 1) {
-                        println!(
-                            "Hello? {} {} {:?} {:?} {:?}",
-                            y, x, grid[y][x], connection_exists, connections
-                        );
-                        println!("Hello? {:?} {:?}", grid[y][x - 1], grid[y + 1][x]);
                     }
                 }
             }
         }
     }
-    let mut print_time = 0;
+}
+
+fn print_grid_mapped(grid: &[Vec<GridOption>]) {
     for (y, a) in grid.iter().enumerate() {
         for (x, b) in a.iter().enumerate() {
             let charachter = match b {
                 GridOption::Obstructed => '#',
                 GridOption::Empty => '.',
+                GridOption::Vertical => '|',
+                GridOption::Horizontal => '-',
+                GridOption::RightDown => 'F',
+                GridOption::LeftDown => '7',
+                GridOption::RightUp => 'L',
+                GridOption::LeftUp => 'J',
+            };
+            print!("{}", charachter);
+        }
+        println!("");
+    }
+}
+
+fn calculate_print_time(grid: Vec<Vec<GridOption>>) -> i64 {
+    let mut print_time = 0;
+    for (y, a) in grid.iter().enumerate() {
+        for (x, b) in a.iter().enumerate() {
+            match b {
                 GridOption::Vertical => {
                     print_time += 2 * (1 + y + 1000 * x);
-                    '|'
                 }
                 GridOption::Horizontal => {
                     print_time += 3 * (1 + y + 1000 * x);
-                    '-'
                 }
                 GridOption::RightDown => {
                     print_time += 5 * (1 + y + 1000 * x);
-                    'F'
                 }
                 GridOption::LeftDown => {
                     print_time += 7 * (1 + y + 1000 * x);
-                    '7'
                 }
                 GridOption::RightUp => {
                     print_time += 11 * (1 + y + 1000 * x);
-                    'L'
                 }
                 GridOption::LeftUp => {
                     print_time += 13 * (1 + y + 1000 * x);
-                    'J'
                 }
+                _ => {}
             };
         }
     }
-    return print_time as i64;
+    print_time as i64
 }
