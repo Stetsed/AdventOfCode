@@ -258,3 +258,20 @@ Password length: 8";
     let result1 = day8::run(2, input1);
     assert_eq!(result1, "edebcaac");
 }
+
+#[test]
+fn part1_day9_2026_t() {
+    let input1 = "..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........";
+
+    let result1 = day9::run(1, input1);
+    assert_eq!(result1, 1853455);
+}
