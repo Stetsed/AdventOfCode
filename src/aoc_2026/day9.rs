@@ -18,7 +18,20 @@ enum Direction {
     Right,
 }
 
+impl Direction {
+    fn inverse(&self) -> Direction {
+        match *self {
+            Direction::Up => Direction::Down,
+            Direction::Down => Direction::Up,
+            Direction::Left => Direction::Right,
+            Direction::Right => Direction::Left,
+        }
+    }
+}
+
 impl GridOption {
+    /// Turns the GridOption into a set of 2 directions that match both it's in and out directions,
+    /// returns none in a case where a node doesn't have a direction
     fn directions(&self) -> Option<[Direction; 2]> {
         match *self {
             GridOption::Vertical => Some([Direction::Up, Direction::Down]),
@@ -29,6 +42,40 @@ impl GridOption {
             GridOption::LeftUp => Some([Direction::Left, Direction::Up]),
             _ => None,
         }
+    }
+
+    /// Takes the current GridOption with the direction that is currently being come from, and
+    /// provides the next GridOption that is valid for this direction. If there is no further valid
+    /// direction this will return None
+    fn next_option(&mut self, coming_from: Direction) -> Option<GridOption> {
+        static DIRECTIONS: [Direction; 4] = [
+            Direction::Up,
+            Direction::Down,
+            Direction::Left,
+            Direction::Right,
+        ];
+
+        static GRID_OPTIONS: [GridOption; 8] = [
+            GridOption::Empty,
+            GridOption::Vertical,
+            GridOption::Horizontal,
+            GridOption::RightDown,
+            GridOption::LeftDown,
+            GridOption::RightUp,
+            GridOption::LeftUp,
+            GridOption::Obstructed,
+        ];
+
+        let index_current_option = GRID_OPTIONS.binary_search(self).unwrap();
+
+        GRID_OPTIONS
+            .iter()
+            .copied()
+            .skip(index_current_option + 1)
+            .find(|x| {
+                x.directions()
+                    .is_some_and(|d| d.contains(&coming_from.inverse()))
+            })
     }
 }
 
@@ -71,6 +118,18 @@ fn brain_area(grid: &mut [Vec<GridOption>]) {
     // if something is above or below that goes down or up then we know one of those has to connect,
     // if we ever find that we have traced back to our origin, we roll back to the last place we
     // moved.
+
+    let start_location = grid[0][0];
+    let visited_nodes: Vec<(i64, i64, GridOption)> = Vec::new();
+    // We go right (+X)
+    // We go down(+Y)
+    // We go left(-X)
+    // We go up(-Y)
+
+    let mut current_location = start_location;
+    let mut coming_from = Direction::Left;
+
+    loop {}
 }
 
 fn fill_free_places(grid: &mut [Vec<GridOption>]) {

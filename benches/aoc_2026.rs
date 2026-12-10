@@ -211,6 +211,59 @@ fn part2_day8_2026(b: &mut Criterion) {
 
 criterion_group!(day8_2026, part1_day8_2026, part2_day8_2026);
 
+fn part1_day9_2026(b: &mut Criterion) {
+    let mut input: String = String::new();
+    let id = "part1_day9_2026";
+    if let Ok(mut file) = File::open("./inputs/day9") {
+        file.read_to_string(&mut input).unwrap();
+    } else {
+        println!("Not running {} due to lack of input file", id);
+        return;
+    }
+    b.bench_function(id, |a| a.iter(|| day9::run(black_box(1), &input)));
+}
+
+fn part2_day9_2026(b: &mut Criterion) {
+    let mut input: String = String::new();
+    let id = "part2_day9_2026";
+    if let Ok(mut file) = File::open("./inputs/day9") {
+        file.read_to_string(&mut input).unwrap();
+    } else {
+        println!("Not running {} due to lack of input file", id);
+        return;
+    }
+    b.bench_function(id, |a| a.iter(|| day9::run(black_box(2), &input)));
+}
+
+criterion_group!(day9_2026, part1_day9_2026, part2_day9_2026);
+
+fn part1_day10_2026(b: &mut Criterion) {
+    let mut input: String = String::new();
+    let id = "part1_day10_2026";
+    if let Ok(mut file) = File::open("./inputs/day10") {
+        file.read_to_string(&mut input).unwrap();
+    } else {
+        println!("Not running {} due to lack of input file", id);
+        return;
+    }
+    b.bench_function(id, |a| a.iter(|| day10::run(black_box(1), &input)));
+}
+
+fn part2_day10_2026(b: &mut Criterion) {
+    let mut input: String = String::new();
+    let id = "part2_day10_2026";
+    if let Ok(mut file) = File::open("./inputs/day10") {
+        file.read_to_string(&mut input).unwrap();
+    } else {
+        println!("Not running {} due to lack of input file", id);
+        return;
+    }
+    b.bench_function(id, |a| a.iter(|| day10::run(black_box(2), &input)));
+}
+
+criterion_group!(day10_2026, part1_day10_2026, part2_day10_2026);
+
 criterion_main!(
-    day1_2026, day2_2026, day3_2026, day4_2026, day5_2026, day6_2026, day7_2026, day8_2026
+    day1_2026, day2_2026, day3_2026, day4_2026, day5_2026, day6_2026, day7_2026, day8_2026,
+    day9_2026, day10_2026
 );
