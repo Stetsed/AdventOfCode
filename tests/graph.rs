@@ -4,12 +4,12 @@ use advent_of_code::helper::graph::*;
 fn created_nodes() {
     let mut graph = Graph::new();
 
-    graph.create_node("1", &["2", "5"]);
-    graph.create_node("2", &["1", "3", "4"]);
-    graph.create_node("3", &["2", "4"]);
-    graph.create_node("4", &["1", "2", "3", "6"]);
-    graph.create_node("5", &["1", "6"]);
-    graph.create_node("6", &["4", "5"]);
+    graph.create_node("1", Some(&["2", "5"]));
+    graph.create_node("2", Some(&["1", "3", "4"]));
+    graph.create_node("3", Some(&["2", "4"]));
+    graph.create_node("4", Some(&["1", "2", "3", "6"]));
+    graph.create_node("5", Some(&["1", "6"]));
+    graph.create_node("6", Some(&["4", "5"]));
 
     assert_eq!(6, graph.nodes.len());
     println!("{:?}", graph);

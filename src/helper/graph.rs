@@ -4,6 +4,8 @@ use thiserror::Error;
 pub enum GraphError {
     #[error("Node {node:?} was within the queue but does not exist in the graph.")]
     InvalidGraph { node: String },
+    #[error("No valid path could be found through the graph from {start:?} to {end:?}")]
+    NoValidPath { start: String, end: String },
 }
 
 #[derive(Debug, Clone)]
@@ -34,26 +36,30 @@ impl Graph {
         self.nodes.insert(node.id.clone(), node);
     }
 
-    pub fn create_node<T>(&mut self, id: T, connected_to: &[T])
+    pub fn create_node<T>(&mut self, id: T, connected_to: Option<&[T]>)
     where
-        T: Into<String>,
-        T: std::clone::Clone,
+        T: Into<String> + std::clone::Clone,
     {
         self.nodes.insert(
             id.clone().into(),
             Node {
                 id: id.into(),
-                connected_to: connected_to.iter().map(|x| x.to_owned().into()).collect(),
+                connected_to: if let Some(connected_to) = connected_to {
+                    connected_to.iter().map(|x| x.to_owned().into()).collect()
+                } else {
+                    vec![]
+                },
             },
         );
     }
 
-    /// Function that takes a graph and turns it into a path from point A to point B, returns with
+    /// Function that takes a graph and turns it into a path from point A to point B using breadth
+    /// first search, returns with
     /// the start and the goal itself at the beginning and the end.
-    pub fn bfs(&self, start: &str, goal: &str) -> Result<Vec<String>, GraphError> {
+    pub fn bfs(&self, start: &str, end: &str) -> Result<Vec<String>, GraphError> {
         // If the beginning and goal are the same place then we simply return
-        if (start == goal) {
-            return Ok(vec![start.to_owned(), goal.to_owned()]);
+        if (start == end) {
+            return Ok(vec![start.to_owned(), end.to_owned()]);
         }
 
         let mut visited = HashSet::new();
@@ -69,16 +75,13 @@ impl Graph {
                         if (!visited.contains(neighbor.as_str())) {
                             let mut path = path.clone();
                             path.push(neighbor);
-                            if (*neighbor == goal) {
+                            if (*neighbor == end) {
                                 let path_owned = path.iter().map(|s| s.to_string()).collect();
                                 return Ok(path_owned);
                             }
                             queue.push_back(path.clone());
                         }
                     }
-                    println!("{:?}", queue);
-                } else {
-                    println!("hi");
                 }
             } else {
                 return Err(GraphError::InvalidGraph {
@@ -86,15 +89,17 @@ impl Graph {
                 });
             }
         }
-        Ok(vec![])
+        Err(GraphError::NoValidPath {
+            start: start.to_string(),
+            end: end.to_string(),
+        })
     }
 }
 
 impl Node {
     pub fn new<T>(id: T, connections: Option<&[T]>) -> Self
     where
-        T: Into<String>,
-        T: std::clone::Clone,
+        T: Into<String> + std::clone::Clone,
     {
         Node {
             id: id.into(),
