@@ -1,5 +1,4 @@
 use crate::aoc_2026::day10::GridOption::Robot;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum GridOption {
     Path = 2,
