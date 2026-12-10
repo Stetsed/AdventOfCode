@@ -94,6 +94,48 @@ impl Graph {
             end: end.to_string(),
         })
     }
+
+    /// Function that takes a graph and turns it into a path from point A to point B using depth
+    /// first search, returns with
+    /// the start and the goal itself at the beginning and the end.
+    pub fn dfs(&self, start: &str, end: &str) -> Result<Vec<String>, GraphError> {
+        // If the beginning and goal are the same place then we simply return
+        if (start == end) {
+            return Ok(vec![start.to_owned(), end.to_owned()]);
+        }
+
+        let mut visited = HashSet::new();
+        let mut queue: Vec<Vec<&str>> = Vec::new();
+
+        queue.push(vec![&start]);
+
+        while let Some(path) = queue.pop() {
+            let key = *path.last().unwrap();
+            if let Some(node) = self.nodes.get(key) {
+                if (visited.insert(key)) {
+                    for neighbor in &node.connected_to {
+                        if (!visited.contains(neighbor.as_str())) {
+                            let mut path = path.clone();
+                            path.push(neighbor);
+                            if (*neighbor == end) {
+                                let path_owned = path.iter().map(|s| s.to_string()).collect();
+                                return Ok(path_owned);
+                            }
+                            queue.push(path.clone());
+                        }
+                    }
+                }
+            } else {
+                return Err(GraphError::InvalidGraph {
+                    node: path.last().unwrap().to_string(),
+                });
+            }
+        }
+        Err(GraphError::NoValidPath {
+            start: start.to_string(),
+            end: end.to_string(),
+        })
+    }
 }
 
 impl Node {
